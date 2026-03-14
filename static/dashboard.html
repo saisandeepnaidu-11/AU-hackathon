@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Dashboard — AI Prompt Injection Firewall</title>
+  <meta name="description" content="Real-time security monitoring dashboard for the AI Prompt Injection Firewall. View attack statistics, threat charts, and audit logs." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<nav class="navbar">
+  <a href="/" class="nav-brand">
+    <span class="brand-icon">🛡️</span>
+    AI Firewall
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/#demo">Live Demo</a></li>
+    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+
+  </ul>
+</nav>
+
+<!-- ===================== CONTENT ===================== -->
+<main class="page-content">
+
+  <!-- Dashboard header -->
+  <div class="dash-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1>Security Dashboard</h1>
+        <p>Real-time monitoring of all prompt evaluations and threat analytics.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          Live Monitoring
+        </div>
+        <button class="btn btn-outline" id="refresh-btn" onclick="refreshDashboard()" style="font-size:0.85rem;padding:0.5rem 1rem;">
+          🔄 Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="section-wrap">
+    <div class="stats-grid" id="stats-grid">
+      <!-- Populated by JS -->
+      <div class="stat-card" id="stat-total">
+        <span class="stat-icon">🛡️</span>
+        <div class="stat-value accent" id="stat-total-val">—</div>
+        <div class="stat-label">Total Prompts Analysed</div>
+      </div>
+      <div class="stat-card success" id="stat-allowed">
+        <span class="stat-icon">✅</span>
+        <div class="stat-value success" id="stat-allowed-val">—</div>
+        <div class="stat-label">Prompts Allowed</div>
+      </div>
+      <div class="stat-card danger" id="stat-blocked">
+        <span class="stat-icon">🚫</span>
+        <div class="stat-value danger" id="stat-blocked-val">—</div>
+        <div class="stat-label">Prompts Blocked</div>
+      </div>
+      <div class="stat-card warning" id="stat-sanitized">
+        <span class="stat-icon">⚕️</span>
+        <div class="stat-value warning" id="stat-sanitized-val">—</div>
+        <div class="stat-label">Prompts Sanitized</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>🎯 Firewall Actions</h3>
+        <div class="chart-wrap">
+          <canvas id="actions-pie-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>⚠️ Attack Type Breakdown</h3>
+        <div class="chart-wrap">
+          <canvas id="attacks-bar-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Threat Level Chart + Recent Activity -->
+    <div class="charts-grid" style="margin-bottom:2rem;">
+      <div class="chart-card">
+        <h3>🔥 Threat Level Distribution</h3>
+        <div class="chart-wrap">
+          <canvas id="threat-bar-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>📡 Attack Category Overview</h3>
+        <div class="chart-wrap">
+          <canvas id="attack-doughnut-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit Log Table -->
+    <div class="table-wrapper">
+      <div class="table-header">
+        <h3>🗂️ Audit Logs</h3>
+        <div style="display:flex;gap:0.75rem;align-items:center;">
+          <span id="log-count" style="font-size:0.8rem;color:var(--text-muted);">Loading...</span>
+          <select id="action-filter" onchange="filterLogs()" style="background:var(--bg-primary);border:1px solid var(--border-color);border-radius:6px;color:var(--text-primary);padding:0.3rem 0.6rem;font-size:0.82rem;cursor:pointer;outline:none;">
+            <option value="">All Actions</option>
+            <option value="ALLOW">Allow</option>
+            <option value="BLOCK">Block</option>
+            <option value="SANITIZE">Sanitize</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-overflow">
+        <table id="audit-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Prompt</th>
+              <th>Attack Type</th>
+              <th>Risk Score</th>
+              <th>Threat Level</th>
+              <th>Action</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody">
+            <tr>
+              <td colspan="7" style="text-align:center;padding:3rem;color:var(--text-muted);">
+                Loading audit logs…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <p>
+    🛡️ <strong>AI Prompt Injection Firewall</strong> — Security Dashboard
+    &nbsp;·&nbsp; <a href="/">Home</a>
+    &nbsp;·&nbsp; <a href="/#demo">Live Demo</a>
+    &nbsp;·&nbsp; <a href="/docs" target="_blank">API Docs</a>
+  </p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
